@@ -1,0 +1,13 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Build artifacts & logs
+out/
+*.class
+*.jar
+*.log
+sources.txt
+ai_service/.venv/
+ai_service/bin/
