@@ -132,8 +132,8 @@ External LLM applications can integrate with PromptShield either:
 ### 2. Deploy Frontend to Netlify
 1. In `netlify.toml`, replace `https://promptshield-backend.onrender.com` in both `[[redirects]]` rules (`/health` and `/v1/*`) with your exact Render backend URL.
 2. Commit and push `netlify.toml` and `frontend/index.html`.
-3. In Netlify, click **Add new site** -> **Import an existing project**, select the repository, and deploy (`publish = "frontend"`).
-4. Verify communication: open your Netlify URL, confirm the top pill shows `Simulated LLM Mode` (or `Live LLM Mode`), `Engine Mode` shows `Hybrid AI (ONNX + Rules)` (or `Rule-Only Fallback`), send a test prompt, and click **Run** in the AI Benchmark section.
+3. Import the repository in Netlify. The root `netlify.toml` sets `frontend` as the base directory and `.` as the publish directory relative to that base. Leave the build command blank: Netlify publishes the static files as-is, while Render handles the Java and Python dependencies.
+4. Verify communication: open your Netlify URL and check the firewall status and LLM mode reported by the gateway. Send a test prompt, then open **Security Dashboard** to check the activity log and run the benchmark.
 
 ---
 

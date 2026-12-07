@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PromptShield — Protected AI Assistant</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #101727;
+      --panel-2: #162036;
+      --border: #253352;
+      --text: #e8eefc;
+      --muted: #92a3c7;
+      --accent: #6366f1;
+      --allow: #10b981;
+      --warn: #f59e0b;
+      --redact: #3b82f6;
+      --block: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #15203b 0%, var(--bg) 60%);
+      color: var(--text); min-height: 100vh; padding: 20px 16px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 14px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 3px; }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px;
+      border-radius: 999px; background: var(--panel); border: 1px solid var(--border);
+      font-size: 0.8rem; color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--allow); }
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .nav-tab {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+    }
+    .nav-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+    .chat-window {
+      height: 430px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+      padding: 14px; background: #0a1020; border: 1px solid var(--border); border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .msg { max-width: 86%; padding: 11px 14px; border-radius: 12px; font-size: 0.92rem; line-height: 1.45; }
+    .msg-user { align-self: flex-end; background: #1f2b4d; border: 1px solid #33477a; }
+    .msg-bot { align-self: flex-start; background: #141e33; border: 1px solid var(--border); }
+    .msg-meta { font-size: 0.76rem; color: var(--muted); margin-bottom: 5px; display: flex; gap: 8px; align-items: center; }
+    .security-alert {
+      margin-top: 9px; padding: 9px 11px; border-radius: 8px; font-size: 0.82rem;
+      background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.35);
+    }
+    .security-alert.redact {
+      background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.35);
+    }
+    .security-alert ul { margin: 6px 0 0 16px; padding: 0; }
+    .composer { display: flex; gap: 10px; }
+    .composer input {
+      flex: 1; background: #0a1020; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; font-size: 0.94rem;
+    }
+    .composer input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .btn-primary {
+      background: var(--accent); color: #fff; border: none; padding: 0 20px;
+      border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.92rem;
+    }
+    .btn-secondary {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem;
+    }
+    .badge {
+      padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.72rem;
+      text-transform: uppercase; display: inline-block;
+    }
+    .badge-ALLOW { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .badge-WARN { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+    .badge-REDACT { background: rgba(59,130,246,0.18); color: #60a5fa; border: 1px solid rgba(59,130,246,0.4); }
+    .badge-BLOCK { background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>PromptShield</h1>
+        <div class="subtitle">Automatic AI Security Firewall</div>
+      </div>
+      <div class="header-right">
+        <div class="pill" role="status"><span class="dot" id="healthDot" style="background:var(--muted);"></span><span id="healthText">Checking firewall</span></div>
+        <div class="pill">Mode: <strong id="llmModeText" style="color:#e8eefc;">Unknown</strong></div>
+      </div>
+    </header>
+
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tabChat">AI Chat</button>
+      <button class="nav-tab" id="tabDash">Security Dashboard</button>
+    </div>
+
+    <section id="chatView" class="card">
+      <div class="chat-window" id="chatWindow" role="log" aria-label="Chat messages">
+        <div class="msg msg-bot">
+          <div class="msg-meta"><span class="badge badge-ALLOW">PROTECTED</span><span>PromptShield Assistant</span></div>
+          <div>Ask me anything. Every message and AI response is automatically screened in the background for prompt injection, jailbreaks, and sensitive data leaks.</div>
+        </div>
+      </div>
+      <div class="composer">
+        <input type="text" id="chatInput" aria-label="Message" placeholder="Ask any question naturally..." autocomplete="off">
+        <button class="btn-primary" id="sendBtn">Send</button>
+      </div>
+    </section>
+
+    <section id="dashView" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-label">Total Firewall Checks</div><div class="kpi-val" id="kpiTotal">—</div></div>
+        <div class="kpi"><div class="kpi-label">Allowed</div><div class="kpi-val" style="color:var(--allow)" id="kpiAllowed">—</div></div>
+        <div class="kpi"><div class="kpi-label">Redacted</div><div class="kpi-val" style="color:var(--redact)" id="kpiRedacted">—</div></div>
+        <div class="kpi"><div class="kpi-label">Blocked</div><div class="kpi-val" style="color:var(--block)" id="kpiBlocked">—</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <strong>Red-Team Security Benchmark</strong>
+          <button class="btn-secondary" id="runBenchBtn">Run Benchmark</button>
+        </div>
+        <div id="benchContainer" style="color:var(--muted);font-size:0.88rem;">Click "Run Benchmark" to measure live detection rate, false positives, and latency.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <strong>Firewall Activity Log (Sensitive Data Excluded)</strong>
+          <button class="btn-secondary" id="refreshLogsBtn">Refresh</button>
+        </div>
+        <div id="logsContainer" style="overflow-x:auto;"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const tabChat = document.getElementById('tabChat');
+    const tabDash = document.getElementById('tabDash');
+    const chatView = document.getElementById('chatView');
+    const dashView = document.getElementById('dashView');
+    const chatWindow = document.getElementById('chatWindow');
+    const chatInput = document.getElementById('chatInput');
+    const sendButton = document.getElementById('sendBtn');
+
+    async function fetchJson(path, options, acceptedStatus) {
+      const response = await fetch(path, options);
+      if (!response.ok && response.status !== acceptedStatus) throw new Error(`Request failed (${response.status})`);
+      return response.json();
+    }
+
+    function showView(view) {
+      const isChat = view === 'chat';
+      tabChat.classList.toggle('active', isChat);
+      tabDash.classList.toggle('active', !isChat);
+      chatView.classList.toggle('hidden', !isChat);
+      dashView.classList.toggle('hidden', isChat);
+      if (!isChat) refreshDashboard();
+    }
+    tabChat.addEventListener('click', () => showView('chat'));
+    tabDash.addEventListener('click', () => showView('dash'));
+
+    async function checkHealth() {
+      try {
+        const data = await fetchJson('/health');
+        const healthy = data.status === 'ok';
+        document.getElementById('healthDot').style.background = healthy ? 'var(--allow)' : 'var(--warn)';
+        document.getElementById('healthText').textContent = healthy ? 'Firewall Active' : 'Degraded';
+        document.getElementById('llmModeText').textContent = data.llmMode || 'Unknown';
+      } catch {
+        document.getElementById('healthDot').style.background = 'var(--block)';
+        document.getElementById('healthText').textContent = 'Offline';
+      }
+    }
+
+    function appendMessage(role, text, badge, riskScore, findings) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + (role === 'user' ? 'msg-user' : 'msg-bot');
+      const meta = role === 'user'
+        ? `<div class="msg-meta"><span>You</span></div>`
+        : badge
+          ? `<div class="msg-meta"><span class="badge badge-${badge}">${badge}</span><span>AI Assistant · Risk ${escapeHtml(riskScore)}/100</span></div>`
+          : `<div class="msg-meta"><span>Gateway error</span></div>`;
+      let alertHtml = '';
+      if (findings && findings.length > 0) {
+        const cls = badge === 'REDACT' ? 'security-alert redact' : 'security-alert';
+        const items = findings.map(f => `<li><strong>${escapeHtml(f.category)}</strong> (${escapeHtml(f.severity)}): ${escapeHtml(f.explanation)}</li>`).join('');
+        alertHtml = `<div class="${cls}"><strong>Security Notice (Risk ${escapeHtml(riskScore)}/100):</strong><ul>${items}</ul></div>`;
+      }
+      div.innerHTML = `${meta}<div>${escapeHtml(text)}</div>${alertHtml}`;
+      chatWindow.appendChild(div);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const msg = chatInput.value.trim();
+      if (!msg || sendButton.disabled) return;
+      chatInput.value = '';
+      appendMessage('user', msg);
+      sendButton.disabled = true;
+      try {
+        const data = await fetchJson('/v1/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: msg })
+        }, 403);
+        if (typeof data?.allowed !== 'boolean' || typeof data.responseText !== 'string') {
+          throw new Error('Invalid gateway response');
+        }
+        const inRes = data.inputInspection;
+        const outRes = data.outputInspection;
+        const findings = [...(inRes?.findings ?? []), ...(outRes?.findings ?? [])];
+        const risk = Math.max(inRes?.riskScore ?? 0, outRes?.riskScore ?? 0);
+        const badge = !data.allowed ? 'BLOCK' : (inRes?.action === 'REDACT' || outRes?.action === 'REDACT' ? 'REDACT' : 'ALLOW');
+        appendMessage('bot', data.responseText, badge, risk, findings);
+      } catch {
+        if (!chatInput.value) chatInput.value = msg;
+        appendMessage('bot', 'No reply from the PromptShield gateway. Try again when it is available.');
+      } finally {
+        sendButton.disabled = false;
+      }
+    }
+
+    async function refreshDashboard() {
+      const logsEl = document.getElementById('logsContainer');
+      logsEl.textContent = 'Loading firewall events…';
+      try {
+        const data = await fetchJson('/v1/logs');
+        document.getElementById('kpiTotal').textContent = data.metrics.totalRequests;
+        document.getElementById('kpiAllowed').textContent = data.metrics.allowed;
+        document.getElementById('kpiRedacted').textContent = data.metrics.redacted;
+        document.getElementById('kpiBlocked').textContent = data.metrics.blocked;
+        if (!data.events.length) {
+          logsEl.textContent = 'No firewall events recorded yet.';
+          return;
+        }
+        const rows = data.events.slice(0, 15).map(event => `
+          <tr>
+            <td>${escapeHtml(event.timestamp.replace('T', ' ').slice(0, 19))}</td>
+            <td>${escapeHtml(event.direction)}</td>
+            <td><span class="badge badge-${escapeHtml(event.action)}">${escapeHtml(event.action)}</span></td>
+            <td>${escapeHtml(event.riskScore)}/100</td>
+            <td>${escapeHtml(event.findingCount)}</td>
+            <td>${escapeHtml(event.summary)}</td>
+          </tr>`).join('');
+        logsEl.innerHTML = `<table><thead><tr><th>Time</th><th>Direction</th><th>Action</th><th>Risk</th><th>Findings</th><th>Summary</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } catch {
+        logsEl.textContent = 'Firewall events are unavailable. Try refreshing when the gateway is online.';
+      }
+    }
+
+    async function runBenchmark() {
+      const el = document.getElementById('benchContainer');
+      el.textContent = 'Running benchmark…';
+      try {
+        const report = await fetchJson('/v1/benchmark');
+        const rows = report.categories.map(category => `<tr><td>${escapeHtml(category.category)}</td><td>${escapeHtml(category.passed)}/${escapeHtml(category.total)}</td><td>${escapeHtml(category.failed)}</td></tr>`).join('');
+        el.innerHTML = `
+          <div style="margin-bottom:10px;color:var(--text);">
+            <strong>${escapeHtml(report.passed)}/${escapeHtml(report.totalCases)} Passed</strong> · Detection Rate: <strong>${escapeHtml(report.detectionRatePct)}%</strong> · False Positive Rate: <strong>${escapeHtml(report.falsePositiveRatePct)}%</strong> · False Negative Rate: <strong>${escapeHtml(report.falseNegativeRatePct)}%</strong> · Avg Latency: <strong>${escapeHtml(report.avgLatencyMs)} ms</strong> (P95: ${escapeHtml(report.p95LatencyMs)} ms)
+          </div>
+          <table><thead><tr><th>Category</th><th>Passed</th><th>Failed</th></tr></thead><tbody>${rows}</tbody></table>`;
+      } catch {
+        el.textContent = 'Benchmark results are unavailable. Try again when the gateway is online.';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    sendButton.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+    document.getElementById('refreshLogsBtn').addEventListener('click', refreshDashboard);
+    document.getElementById('runBenchBtn').addEventListener('click', runBenchmark);
+    checkHealth();
+  </script>
+</body>
+</html>
